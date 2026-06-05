@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ idea[1] }}</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename=theme + '.css') }}">
+</head>
+
+
+
+<body>
+
+<h1>{{ idea[1] }}</h1>
+
+<p>
+    カテゴリ: {{ idea[3] }}
+</p>
+
+<p>
+    登録日時: {{ idea[4] }}
+</p>
+
+<hr>
+
+<!-- モーダル -->
+<div id="imgModal" class="img-modal">
+    <span class="close" onclick="closeModal()">×</span>
+    <img id="modalImg">
+</div>
+
+<!-- 画像ギャラリー -->
+{% if images %}
+<div class="gallery">
+
+    {% for img in images %}
+        <img src="{{ url_for('static', filename='uploads/' + img[0]) }}"
+             class="thumb"
+             onclick="openModal(this)">
+    {% endfor %}
+
+</div>
+{% endif %}
+
+<hr>
+
+<!-- 本文 -->
+<p style="white-space: pre-wrap;">
+    {{ idea[2] }}
+</p>
+
+<br>
+
+<a href="/edit/{{ idea[0] }}">
+    編集
+</a>
+
+|
+
+<a href="/">
+    戻る
+</a>
+
+</body>
+</html>
+
+<script>
+function openModal(img) {
+    const modal = document.getElementById("imgModal");
+    const modalImg = document.getElementById("modalImg");
+
+    modal.style.display = "flex";
+    modalImg.src = img.src;
+}
+
+function closeModal() {
+    document.getElementById("imgModal").style.display = "none";
+}
+
+document.addEventListener("keydown", function(e) {
+    if (e.key === "Escape") {
+        closeModal();
+    }
+});
+</script>
+

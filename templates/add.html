@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <title>アイデア登録</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename=theme + '.css') }}">
+</head>
+<body>
+
+<h1>アイデア登録</h1>
+
+<form method="post" action="/add" enctype="multipart/form-data">
+
+    <input type="hidden"
+       name="csrf_token"
+       value="{{ csrf_token() }}">
+
+
+    <input
+        type="text"
+        name="title"
+        placeholder="タイトル"
+        required>
+
+    <select name="category" required>
+
+        <option value="ゲームシステム">ゲームシステム</option>
+        <option value="ストーリー">ストーリー</option>
+        <option value="敵">敵</option>
+        <option value="UI">UI</option>
+        <option value="マップ">マップ</option>
+        <option value="その他">その他</option>
+
+    </select>
+
+    <textarea
+        name="content"
+        placeholder="アイデア内容"
+        required></textarea>
+
+    <input type="file" name="images" multiple>
+
+    <button type="submit">
+        登録
+    </button>
+
+</form>
+
+<br>
+
+<a href="/">
+    戻る
+</a>
+
+</body>
+</html>

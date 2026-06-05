@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <title>Game Idea Memo</title>
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename=theme + '.css') }}">
+</head>
+<body>
+
+<div class="header">
+
+    <h1>Game Idea Memo</h1>
+
+    <div class="nav">
+
+        <span>ようこそ {{ username }} さん</span>
+
+        <a href="/theme/light">☀ ライト</a>
+        |
+        <a href="/theme/dark">🌙 ダーク</a>
+        |
+        <a href="/change_password">設定</a>
+        |
+        <a href="/logout">ログアウト</a>
+
+    </div>
+
+</div>
+
+
+<form method="get" action="/">
+
+    <input
+        type="text"
+        name="search"
+        placeholder="タイトル・内容を検索"
+        value="{{ search }}">
+
+    <button type="submit">
+        検索
+    </button>
+
+    <p>
+        <a href="/add">
+            新規アイデア
+        </a>
+    </p>
+
+</form>
+
+{% if search %}
+<p>
+    <a href="/">検索解除</a>
+</p>
+{% endif %}
+
+<hr>
+
+
+{% for idea in ideas %}
+
+<div class="card">
+
+    <h2>{{ idea[1] }}</h2>
+
+    <p>
+        {{ idea[2][:100] }}
+        {% if idea[2]|length > 100 %}
+            ...
+        {% endif %}
+    </p>
+
+    <p>
+        カテゴリ:
+        <span class="category">
+            {{ idea[3] }}
+        </span>
+    </p>
+
+    <button
+        type="button"
+        class="detail-btn"
+        data-id="{{ idea[0] }}"
+        data-title="{{ idea[1] }}"
+        data-content="{{ idea[2] }}"
+        data-images='{{ idea_images.get(idea[0], []) | tojson }}'
+        onclick="openModal(this)">
+        詳細を見る
+    </button>
+
+    |
+
+    <a href="/edit/{{ idea[0] }}">
+        編集
+    </a>
+
+    |
+
+    <form method="post"
+          action="/delete/{{ idea[0] }}"
+          style="display:inline;">
+    
+        <input type="hidden"
+               name="csrf_token"
+               value="{{ csrf_token() }}">
+    
+        <button type="submit"
+                onclick="return confirm('本当に削除しますか？');">
+            削除
+        </button>
+    
+    </form>
+
+    
+    {% if idea_images.get(idea[0]) %}
+
+        {% for img in idea_images.get(idea[0], []) %}
+            <img src="{{ url_for('static', filename='uploads/' + img) }}"
+                 style="width:80px; height:80px; object-fit:cover; margin:3px;">
+        {% endfor %}
+
+    {% endif %}
+
+    <br>
+
+    <small>
+        登録日時: {{ idea[4] }}
+    </small>
+
+</div>
+
+{% endfor %}
+
+
+<!-- モーダル -->
+<div id="modal" class="modal">
+
+    <div class="modal-content">
+
+        <h2 id="modal-title"></h2>
+
+        <p id="modal-text"></p>
+
+        <div id="modal-images"></div>
+
+        <img id="modal-image"
+             style="max-width:100%; margin-bottom:10px; display:none;">
+
+        <br>
+
+        <button onclick="closeModal()">
+            閉じる
+        </button>
+
+        <a id="edit-link" href="#">
+            編集する
+        </a>
+
+        |
+
+        <form id="delete-form"
+          method="post"
+          action=""
+          style="display:inline;"
+          onsubmit="return confirm('本当に削除しますか？');">
+        
+        <button type="submit">
+            削除する
+        </button>
+
+        </form>
+
+    </div>
+
+</div>
+
+
+<script>
+
+function openModal(button){
+
+    const id = button.dataset.id;
+    const title = button.dataset.title;
+    const content = button.dataset.content;
+    const image = button.dataset.image;
+
+    document.getElementById("modal-title").textContent = title;
+    document.getElementById("modal-text").textContent = content;
+
+    document.getElementById("edit-link").href = "/edit/" + id;
+    document.getElementById("delete-form").action = "/delete/" + id;
+
+    const images = button.dataset.images ? JSON.parse(button.dataset.images) : [];
+
+    const imgArea = document.getElementById("modal-images");
+    imgArea.innerHTML = "";
+
+    images.forEach(filename => {
+        const img = document.createElement("img");
+        img.src = "/static/uploads/" + filename;
+        img.style = "max-width:100%; margin-bottom:5px;";
+        imgArea.appendChild(img);
+    });
+
+    document.getElementById("modal").style.display = "flex";
+    document.body.style.overflow = "hidden";
+}
+
+function closeModal(){
+    document.getElementById("modal").style.display = "none";
+    document.body.style.overflow = "";
+}
+
+document.getElementById("modal").addEventListener("click", function (e) {
+    if (e.target === this) {
+        closeModal();
+    }
+});
+
+document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") {
+        closeModal();
+    }
+});
+
+</script>
+
+</body>
+</html>

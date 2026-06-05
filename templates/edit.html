@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <title>アイデア編集</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename=theme + '.css') }}">
+</head>
+<body>
+
+<h1>アイデア編集</h1>
+
+<form method="post" enctype="multipart/form-data">
+
+    <input type="hidden"
+       name="csrf_token"
+       value="{{ csrf_token() }}">
+
+       
+    <input
+        type="text"
+        name="title"
+        value="{{ idea[1] }}"
+        placeholder="タイトル"
+        required>
+
+    <select name="category" required>
+
+        <option value="ゲームシステム"
+            {% if idea[3] == "ゲームシステム" %}selected{% endif %}>
+            ゲームシステム
+        </option>
+
+        <option value="ストーリー"
+            {% if idea[3] == "ストーリー" %}selected{% endif %}>
+            ストーリー
+        </option>
+
+        <option value="敵"
+            {% if idea[3] == "敵" %}selected{% endif %}>
+            敵
+        </option>
+
+        <option value="UI"
+            {% if idea[3] == "UI" %}selected{% endif %}>
+            UI
+        </option>
+
+        <option value="マップ"
+            {% if idea[3] == "マップ" %}selected{% endif %}>
+            マップ
+        </option>
+
+        <option value="その他"
+            {% if idea[3] == "その他" %}selected{% endif %}>
+            その他
+        </option>
+
+    </select>
+
+    <textarea
+        name="content"
+        required>{{ idea[2] }}</textarea>
+
+        <input type="file" name="images" multiple>
+
+    <button type="submit">
+        保存
+    </button>
+
+</form>
+
+<br>
+
+<a href="/">
+    戻る
+</a>
+
+</body>
+</html>
